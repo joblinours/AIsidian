@@ -13,6 +13,9 @@ case "$cmd" in
   schedule)
     : "${BACKUP_MINUTE:=5}"
     log "scheduler started (every hour at :$(printf '%02d' "$BACKUP_MINUTE"))"
+    # No backup can be running when the container starts: a lock left by a
+    # backup killed at the previous stop (e.g. a reboot) is always stale.
+    if [ -d "${WORK_DIR}.lock" ]; then rm -rf "${WORK_DIR}.lock"; log "removed lock left by the previous run"; fi
     [ "${BACKUP_ON_START:-true}" = "true" ] && { backup.sh || log "initial backup failed"; }
     while true; do
       now=$(date +%s)
