@@ -112,6 +112,10 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
+          # Fresh base image and no layer cache: `apk upgrade` must run on every
+          # build so that published images pick up the latest security fixes.
+          pull: true
+          no-cache: true
           load: true
           tags: aisidian-${{ matrix.image }}:scan
           cache-from: type=gha,scope=${{ matrix.image }}
