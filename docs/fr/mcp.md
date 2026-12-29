@@ -44,7 +44,7 @@ Aucun outil de suppression ni de fusion.
 
 Règles appliquées par le serveur :
 
-- **Permissions par dossier** (`PERMISSIONS_FILE`, défaut : `99-Système/`, `20-Domaines/DFIR/Certif/`, `20-Domaines/Pro/` en lecture seule), comparaison insensible à la casse.
+- **Permissions par dossier** (`PERMISSIONS_FILE`, défaut : `99-Système/`, `25-Certifications/`, `20-Domaines/Pro/` en lecture seule), comparaison insensible à la casse.
 - **Chemins** : normalisés, pas de `..`, pas de chemin absolu, pas de dossier caché (`.git`, `.obsidian`…), liens symboliques refusés.
 - **Doublons** : `create_note` refuse un nom existant, un `capture_id` déjà capturé ou un titre très proche (sauf `allow_similar`).
 - **Concurrence** : `read_note` renvoie une `version` ; une écriture avec `expected_version` périmée est refusée (obligatoire pour l'agent).

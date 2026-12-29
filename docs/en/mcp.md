@@ -32,7 +32,7 @@ Each token is bound to the resource requested during authorization: a `/mcp` tok
 
 No delete or merge tool. Server-side rules:
 
-- **Per-folder permissions** (`PERMISSIONS_FILE`; defaults: `99-Système/`, `20-Domaines/DFIR/Certif/`, `20-Domaines/Pro/` read-only), case-insensitive.
+- **Per-folder permissions** (`PERMISSIONS_FILE`; defaults: `99-Système/`, `25-Certifications/`, `20-Domaines/Pro/` read-only), case-insensitive.
 - **Paths**: normalised, no `..`, no absolute path, no hidden folder, symlinks refused.
 - **Duplicates**: `create_note` refuses an existing name, an already captured `capture_id`, or a very similar title (unless `allow_similar`).
 - **Concurrency**: `read_note` returns a `version`; a write with a stale `expected_version` is refused (mandatory for the agent).

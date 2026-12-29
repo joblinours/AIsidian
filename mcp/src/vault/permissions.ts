@@ -18,7 +18,7 @@ export const DEFAULT_PERMISSIONS: PermissionsConfig = {
   default: 'rw',
   rules: [
     { path: '99-Système', access: 'ro' },
-    { path: '20-Domaines/DFIR/Certif', access: 'ro' },
+    { path: '25-Certifications', access: 'ro' },
     { path: '20-Domaines/Pro', access: 'ro' },
   ],
 };

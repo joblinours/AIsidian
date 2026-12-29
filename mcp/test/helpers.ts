@@ -9,7 +9,7 @@ export async function setup(env: Record<string, string> = {}) {
   const vaultDir = join(root, 'vault');
   const stateDir = join(root, 'state');
   await mkdir(vaultDir, { recursive: true });
-  for (const d of ['00-Inbox', '10-Projets', '20-Domaines/Pro', '20-Domaines/DFIR/Certif', '30-Connaissances', '40-Journal', '90-Archives', '99-Système']) {
+  for (const d of ['00-Inbox', '10-Projets', '20-Domaines/Pro', '20-Domaines/DFIR', '25-Certifications', '30-Connaissances', '40-Journal', '90-Archives', '99-Système']) {
     await mkdir(join(vaultDir, d), { recursive: true });
   }
   const cfg: Config = loadConfig({

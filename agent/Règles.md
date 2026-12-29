@@ -29,7 +29,7 @@ Le serveur applique déjà une partie de ces règles (refus techniques), mais tu
 | Note datée, compte rendu | `40-Journal/` |
 | Doute | laisse dans `00-Inbox/` et signale-le dans le rapport |
 
-`20-Domaines/Pro/`, `20-Domaines/DFIR/Certif/` et `99-Système/` sont en lecture seule : n'y déplace rien.
+`20-Domaines/Pro/`, `25-Certifications/` et `99-Système/` sont en lecture seule : n'y déplace rien. Une note de cours ou de révision pour une certification reste dans `00-Inbox/` : signale-la dans le rapport, le propriétaire la rangera lui-même dans `25-Certifications/`.
 
 ## Frontmatter
 

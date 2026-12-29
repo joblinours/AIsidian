@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { normalizeRelPath, PathError, resolveExisting, titleToFileName } from '../src/vault/paths.js';
-import { Permissions } from '../src/vault/permissions.js';
+import { DEFAULT_PERMISSIONS, Permissions } from '../src/vault/permissions.js';
 import { setup, seed } from './helpers.js';
 
 describe('paths', () => {
@@ -29,6 +29,17 @@ describe('paths', () => {
   it('builds safe file names', () => {
     expect(titleToFileName('Docker Compose : réseaux / volumes?')).toBe('Docker Compose réseaux volumes');
     expect(() => titleToFileName('///')).toThrow();
+  });
+});
+
+describe('default permissions', () => {
+  it('keep 25-Certifications read-only, and DFIR writable', () => {
+    const d = new Permissions(DEFAULT_PERMISSIONS);
+    expect(d.canWrite('25-Certifications/GCFA/Table of content.md')).toBe(false);
+    expect(d.canWrite('25-certifications/BTL01/7) Exam.md')).toBe(false);
+    expect(d.canWrite('20-Domaines/DFIR/Windows Event IDs.md')).toBe(true);
+    expect(d.canWrite('20-Domaines/Pro/Incident.md')).toBe(false);
+    expect(d.canWrite('99-Système/Conventions.md')).toBe(false);
   });
 });
 

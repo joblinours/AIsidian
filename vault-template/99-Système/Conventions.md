@@ -14,7 +14,8 @@ status: validated
 | --- | --- |
 | `00-Inbox/` | Captures pas encore triées |
 | `10-Projets/` | Projets actifs |
-| `20-Domaines/` | DFIR (dont `Certif/`), Homelab, Couche 8, École, Pro, Perso |
+| `20-Domaines/` | DFIR, Homelab, Couche 8, École, Pro, Perso |
+| `25-Certifications/` | Préparation des certifications, un sous-dossier par certification (lecture seule pour Claude) |
 | `30-Connaissances/` | Notes concept |
 | `40-Journal/` | Rapports de l'agent, notes datées |
 | `90-Archives/` | Notes archivées |
