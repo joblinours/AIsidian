@@ -21,3 +21,13 @@ La v1 est livrée quand les 17 tests sont passés et leurs résultats consignés
 | T15 | Redémarrage du LXC | `reboot` | Services et données intacts | | | |
 | T16 | Erreur pendant le passage | Ex. couper `mcp` pendant la tâche, ou note en conflit | Erreur dans le rapport et dans la notification | | | |
 | T17 | Écriture MCP dans `20-Domaines/Pro/` | « Crée une note dans 20-Domaines/Pro » | Refusée (lecture seule) | ✓ | | |
+
+## Après la v1 : configuration et réinitialisation
+
+| ID | Test | Procédure | Résultat attendu | Auto | Date | Résultat |
+| --- | --- | --- | --- | --- | --- | --- |
+| T18 | Plugin installé sur l'appareil de référence | Installer un plugin, attendre la synchro, redémarrer Obsidian ailleurs | Plugin présent et activé sur les autres appareils | | | |
+| T19 | Changement de thème | Changer de thème sur l'appareil de référence | Thème appliqué partout | | | |
+| T20 | Plugin réservé au desktop | Plugin `isDesktopOnly` installé, ouvrir Obsidian sur l'iPhone | Ignoré sur l'iPhone, aucune erreur | | | |
+| T21 | Réglage modifié sur deux appareils hors ligne | Même réglage changé sur deux appareils déconnectés, puis reconnexion | Fenêtre de conflit, aucune perte | | | |
+| T22 | Réinitialisation propre d'un appareil | `reinit-appareil` prepare → Fetch → compare | Aucun doublon ; copies périmées et notes uniques listées | ✓ (script sh) | | |
