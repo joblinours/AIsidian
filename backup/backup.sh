@@ -11,13 +11,23 @@ require_env RESTIC_PASSWORD COUCHDB_ADMIN_USER COUCHDB_ADMIN_PASSWORD COUCHDB_DA
 : "${PRUNE_HOUR:=4}"
 
 start=$(date +%s)
+# Lock: a directory holding the PID of the backup that owns it. A backup killed
+# before its EXIT trap (container stop, host reboot) leaves the directory
+# behind: it is taken over as soon as that PID is no longer running.
 lock="${WORK_DIR}.lock"
 mkdir -p "$(dirname "$WORK_DIR")"
-if ! mkdir "$lock" 2>/dev/null; then
-  # stale lock (older than 2 h) is removed
-  if [ -n "$(find "$lock" -maxdepth 0 -mmin +120 2>/dev/null)" ]; then rmdir "$lock"; mkdir "$lock"; else log "another backup is running"; exit 0; fi
+take_lock() { mkdir "$lock" 2>/dev/null && echo "$$" > "$lock/pid"; }
+if ! take_lock; then
+  owner=$(cat "$lock/pid" 2>/dev/null || true)
+  if [ -n "$owner" ] && [ "$owner" != "$$" ] && kill -0 "$owner" 2>/dev/null; then
+    log "another backup is running (pid ${owner})"
+    exit 0
+  fi
+  log "removing stale lock${owner:+ (pid ${owner} is not running)}"
+  rm -rf "$lock"
+  take_lock || { log "could not take the lock"; exit 1; }
 fi
-trap 'rmdir "$lock" 2>/dev/null || true' EXIT
+trap 'rm -rf "$lock"' EXIT
 
 write_status() {
   # write_status ok|error message snapshot

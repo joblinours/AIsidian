@@ -1,5 +1,5 @@
 FROM alpine:3.22
-RUN apk add --no-cache restic curl jq git rsync tzdata coreutils
+RUN apk upgrade --no-cache && apk add --no-cache restic curl jq git rsync tzdata coreutils
 COPY entrypoint.sh backup.sh restore.sh lib.sh /usr/local/bin/
 RUN chmod 0755 /usr/local/bin/*.sh \
  && ln -s /usr/local/bin/backup.sh /usr/local/bin/backup \

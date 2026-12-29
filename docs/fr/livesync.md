@@ -92,4 +92,79 @@ Interface web sur `http://<hôte>:3000` (LAN uniquement) : ouvre le dossier `/va
 
 - Les suppressions se répliquent sur tous les appareils : git et Restic sont les filets de sécurité.
 - Surveille la taille de CouchDB et du vault (pièces jointes) : voir [supervision.md](supervision.md).
-- Après une restauration de CouchDB, chaque appareil doit faire *Reset synchronisation on this device* (sinon il renverrait des données plus récentes).
+- Après une restauration de CouchDB, chaque appareil doit être réinitialisé depuis le serveur (sinon il renverrait des données plus récentes) : utilise la [méthode propre](#7-réinitialiser-un-appareil-méthode-propre).
+
+## 6. Plugins, thèmes et réglages (Hidden File Sync)
+
+Le Hidden File Sync synchronise automatiquement le dossier `.obsidian` (plugins, thèmes, snippets CSS, réglages) entre les appareils. À n'activer qu'une fois la synchronisation des notes stable partout.
+
+**Règles**
+
+- Ne pas activer en même temps *Customisation Sync* sur les mêmes fichiers (la documentation de LiveSync le déconseille).
+- Le client du serveur désactive cette fonction : plugins et thèmes restent dans CouchDB (chiffrés, sauvegardés par le dump horaire), pas dans le vault du serveur, ni dans git, ni dans l'interface web.
+- Synchroniser des plugins, c'est diffuser du code à tous les appareils. Le chiffrement de bout en bout empêche quiconque sans la passphrase d'en injecter ; relis les plugins qui stockent des identifiants dans leurs réglages.
+- Un *Rebuild* ou un *Fetch* désactive de nouveau la fonction : il faut la réinitialiser volontairement (*Fetch* sur l'appareil).
+
+**Motifs, identiques sur tous les appareils** (*General Settings → Extra menus → Advanced features*, puis *Selector → Hidden Files*)
+
+| Réglage | Valeur |
+| --- | --- |
+| Target patterns | `^\.obsidian(?:$\|/)` |
+| Ignore patterns | *Add default patterns → Cross-platform* : exclut `workspace*.json` (disposition propre à chaque appareil), `.git`, `node_modules` et les réglages de LiveSync lui-même (identifiants CouchDB, passphrase) |
+| Overwrite patterns | vide |
+
+**Mise en place**
+
+1. Copie de sécurité du dossier `.obsidian` de chaque appareil.
+2. Appareil de référence (celui dont les plugins et le thème font foi) : *Sync Settings → Hidden Files → Enable Hidden File Sync* → **Overwrite**. Laisser finir le scan, redémarrer Obsidian.
+3. Chaque autre appareil, un par un : mêmes motifs, *Enable Hidden File Sync* → **Fetch** (jamais *Overwrite*), redémarrer, vérifier que plugins et thème sont arrivés avant de passer au suivant. L'iPhone en dernier : Obsidian mobile ignore les plugins réservés au desktop.
+
+Côté serveur, le nombre de fichiers synchronisés par cette fonction (identifiants `i:` dans CouchDB) doit passer de 0 à plusieurs centaines après l'*Overwrite* :
+
+```bash
+read -rs -p "Mot de passe admin CouchDB : " P && echo
+printf '%s' "$P" | sudo docker exec -i aisidian-couchdb-1 sh -c 'P=$(cat); curl -s -u "admin:$P" "http://127.0.0.1:5984/obsidian/_all_docs?startkey=%22i:%22&endkey=%22i;%22"' | grep -c '"id":"i:'
+unset P
+```
+
+## 7. Réinitialiser un appareil (méthode propre)
+
+À utiliser quand un appareil est désaligné : réplication figée (« une réplication est déjà en cours »), compteur `↓` bloqué, notes déplacées qui restent à leur ancien emplacement, doublons.
+
+**Ne pas** faire *Reset synchronisation on this device* sur un vault rempli : un *Fetch* **conserve les fichiers locaux qui n'existent plus sur le serveur**. Les notes rangées ailleurs entre-temps réapparaissent alors en double à leur ancien emplacement, et l'option « Compare time and take newer » peut même les renvoyer au serveur. LiveSync recommande de récupérer dans un vault vide, ce que font les scripts `scripts/reinit-appareil.sh` (Linux, macOS, WSL) et `scripts/reinit-appareil.ps1` (Windows).
+
+1. **Fermer Obsidian** sur l'appareil (y compris depuis la zone de notification).
+2. **Préparer** : l'ancien vault est mis de côté (`<vault>.avant-reinit-<date>`), un vault vide est recréé avec le seul dossier `.obsidian` (plugins, thème et réglages LiveSync conservés, rien à reconfigurer), et `flag_fetch.md` est déposé : au démarrage, LiveSync reconstruit tout depuis le serveur **avant** de toucher aux fichiers.
+
+   ```bash
+   scripts/reinit-appareil.sh prepare ~/Documents/AIsidian
+   ```
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\reinit-appareil.ps1 prepare "C:\Users\<moi>\Documents\AIsidian"
+   ```
+
+   Sous Windows, la version sh fonctionne aussi depuis WSL sur le même dossier (`/mnt/c/Users/<moi>/Documents/AIsidian`).
+3. **Ouvrir Obsidian** : choisir **Overwrite all with remote files**, attendre la fin.
+4. **Réactiver la synchronisation automatique**, que le *Fetch* désactive : *Sync Settings → Synchronization Method : LiveSync*. Puis, si l'appareil l'utilisait, *Enable Hidden File Sync* → **Fetch**.
+5. **Comparer** l'ancien et le nouveau vault :
+
+   ```bash
+   scripts/reinit-appareil.sh compare ~/Documents/AIsidian
+   ```
+
+   Le rapport classe chaque fichier de l'ancien vault : identique au serveur, **copie périmée** (la même note existe ailleurs, à son nouvel emplacement), **contenu différent** ou **uniquement dans l'ancien vault**. Recopier dans le vault ce qui doit être gardé des deux dernières catégories (LiveSync l'enverra), puis supprimer la sauvegarde.
+
+## 8. Versions et appareils
+
+- **Même version de LiveSync partout.** Des versions trop éloignées peuvent figer une réplication. Obsidian le signale (« Newer / Older Self-hosted LiveSync versions detected », *Review devices*).
+- **Le client du serveur aussi** : fixe `LIVESYNC_CLI_TAG` sur une version précise dans les variables de la stack, et mets-la à jour en même temps que les appareils (*Update the stack* avec *Re-pull image*), puis vérifie `sudo docker logs --tail 5 aisidian-livesync-1` (`LiveSync active`).
+- **Un nom par appareil** : *Device name* dans les réglages de LiveSync (`laptop`, `tour`, `wsl`, `iphone`…), unique.
+- **Voir les appareils connus de la base**, depuis le serveur :
+
+  ```bash
+  scripts/livesync-appareils.sh
+  ```
+
+  Affiche le nom, la plateforme, la version, le début de la dernière session de synchronisation (pas la dernière activité) et si l'appareil a accepté la configuration actuelle. Chaque réinstallation ou réinitialisation crée une nouvelle entrée : les anciennes sont sans effet, et *Forget device record* (liste des appareils dans LiveSync) les retire. Le mode choisi lors de l'activation du Hidden File Sync (*Overwrite* / *Fetch*) n'est enregistré nulle part : il se vérifie sur l'appareil.
+
